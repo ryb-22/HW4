@@ -8,6 +8,8 @@ import java.util.Set;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 
 public class StarfleetManager {
 
@@ -111,6 +113,19 @@ public class StarfleetManager {
 		return (float) sumOfAges / numberOfOfficers;
 	}
 
+	private static Officer getHighestRankingOfficer(Spaceship ship) {
+		Officer highestOfficer = null;
+		for (CrewMember crewMember : ship.getCrewMembers()) {
+			if (crewMember instanceof Officer) {
+				Officer officer = (Officer) crewMember;
+				if (highestOfficer == null || officer.getRank().compareTo(highestOfficer.getRank()) > 0) {
+					highestOfficer = officer;
+				}
+			}
+		}
+		return highestOfficer;
+	}
+
 	/*
 	 * Returns a map mapping the highest ranking officer on each ship (as keys), to his ship (as values).
 	 * Ships that have no officers are ignored.
@@ -126,6 +141,7 @@ public class StarfleetManager {
 		return highestOfficers;
 	}
 
+
 	/*
 	 * Returns a List of entries representing ranks and their occurrences.
 	 * Each entry represents a pair composed of an officer rank, and the number of its occurrences among starfleet personnel.
@@ -133,15 +149,27 @@ public class StarfleetManager {
 	 * number of occurrences are sorted ascendingly by rank. Ranks that no officer has are not included.
 	 */
 	public static List<Map.Entry<OfficerRank, Integer>> getOfficerRanksSortedByPopularity(Collection<Spaceship> fleet) {
-		Officer highestOfficer = null;
-		for (CrewMember crewMember : ship.getCrewMembers()) {
-			if (crewMember instanceof Officer) {
-				Officer officer = (Officer) crewMember;
-				if (highestOfficer == null || officer.getRank().compareTo(highestOfficer.getRank()) > 0) {
-					highestOfficer = officer;
+		Map<OfficerRank, Integer> officersPerRank = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			for (CrewMember crewMember : ship.getCrewMembers()) {
+				if (crewMember instanceof Officer) {
+					OfficerRank rank = ((Officer) crewMember).getRank();
+					officersPerRank.put(rank, officersPerRank.getOrDefault(rank, 0) + 1);
 				}
 			}
 		}
-		return highestOfficer;
+
+		List<Map.Entry<OfficerRank, Integer>> sortedRanks = new ArrayList<>(officersPerRank.entrySet());
+		Collections.sort(sortedRanks, new Comparator<Map.Entry<OfficerRank, Integer>>() {
+			@Override
+			public int compare(Map.Entry<OfficerRank, Integer> entry1, Map.Entry<OfficerRank, Integer> entry2) {
+				int result = entry1.getValue().compareTo(entry2.getValue());
+				if (result == 0) {
+					result = entry1.getKey().compareTo(entry2.getKey());
+				}
+				return result;
+			}
+		});
+		return sortedRanks;
 	}
 }

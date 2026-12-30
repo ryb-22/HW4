@@ -58,15 +58,30 @@ public class ShipsTableModel extends AbstractTableModel {
 	// Returns the number of rows of the table
 	@Override
 	public int getRowCount() {
-		// TODO (Question 12): implement
-		return 0;
+		return ships.size();
 	}
 
 	// Returns the value that the table shows in the given row and column. The columns are
 	// described by COLUMN_NAMES, and the value of a column is of the class in COLUMN_CLASSES.
 	@Override
 	public Object getValueAt(int row, int column) {
-		// TODO (Question 12): implement
-		return null;
+		Spaceship ship = ships.get(row);
+		if (column == 0) {
+			return ship.getName();
+		} else if (column == 1) {
+			return ship.getClass().getSimpleName();
+		} else if (column == 2) {
+			return ship.getCommissionYear();
+		} else if (column == 3) {
+			return ship.getMaximalSpeed();
+		} else if (column == 4) {
+			return ship.getFirePower();
+		} else if (column == 5) {
+			return ship.getCrewMembers().size();
+		} else if (column == 6) {
+			return ship.getAnnualMaintenanceCost();
+		} else {
+			return null;
+		}
 	}
 }
