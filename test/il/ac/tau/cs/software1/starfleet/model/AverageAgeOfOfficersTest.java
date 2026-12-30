@@ -1,7 +1,6 @@
 package il.ac.tau.cs.software1.starfleet.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -49,10 +48,15 @@ class AverageAgeOfOfficersTest {
         assertEquals(36.0f, StarfleetManager.getAverageAgeOfFleetOfficers(fleet));
     }
 
-    // TODO (Question 10): replace this test with a test of your own, which fails because of
-    // the bug. Give it a name that says what it checks. You may add more than one test.
+    // A regression test: the average used to be rounded down to a whole number
     @Test
-    void q10_myTest() {
-        fail("Question 10: write a test that catches the bug of getAverageAgeOfFleetOfficers");
+    void q10_averageAgeKeepsItsFraction() {
+        List<Spaceship> fleet = new ArrayList<>();
+        fleet.add(shipWithCrew("USS Carmel",
+                new Officer("Noga", 20, 1, OfficerRank.Ensign),
+                new Officer("Roni", 25, 3, OfficerRank.Captain)));
+
+        // (20 + 25) / 2
+        assertEquals(22.5f, StarfleetManager.getAverageAgeOfFleetOfficers(fleet));
     }
 }

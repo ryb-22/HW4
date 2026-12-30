@@ -5,7 +5,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 public class StarfleetManager {
 
@@ -15,17 +17,38 @@ public class StarfleetManager {
 	 * name
 	 */
 	public static List<String> getShipDescriptionsSortedByFirePowerAndCommissionYear (Collection<Spaceship> fleet) {
-		// TODO (Question 4): implement
-		return null;
+		List<Spaceship> sortedShips = new ArrayList<>(fleet);
+		Collections.sort(sortedShips, new Comparator<Spaceship>() {
+			@Override
+			public int compare(Spaceship ship1, Spaceship ship2) {
+				// The ships are swapped where the order is descending
+				int result = Integer.compare(ship2.getFirePower(), ship1.getFirePower());
+				if (result == 0) {
+					result = Integer.compare(ship2.getCommissionYear(), ship1.getCommissionYear());
+				}
+				if (result == 0) {
+					result = ship1.getName().compareTo(ship2.getName());
+				}
+				return result;
+			}
+		});
+		List<String> descriptions = new ArrayList<>();
+		for (Spaceship ship : sortedShips) {
+			descriptions.add(ship.toString());
+		}
+		return descriptions;
 	}
-
+	
 	/**
 	 * Returns a map containing ship type names as keys (the class name) and the number of instances created for each type as values
 	 */
 	public static Map<String, Integer> getInstanceNumberPerClass(Collection<Spaceship> fleet) {
-		// TODO (Question 5): implement
-		return null;
-
+	Map<String, Integer> instancesPerClass = new HashMap<>();
+	for (Spaceship ship : fleet) {
+		String className = ship.getClass().getSimpleName();
+		instancesPerClass.put(className, instancesPerClass.getOrDefault(className, 0) + 1);
+	}
+	return instancesPerClass;
 	}
 
 
@@ -33,8 +56,11 @@ public class StarfleetManager {
 	 * Returns the total annual maintenance cost of the fleet (which is the sum of maintenance costs of all the fleet's ships)
 	 */
 	public static int getTotalMaintenanceCost (Collection<Spaceship> fleet) {
-		// TODO (Question 6): implement
-		return 0;
+	int totalCost = 0;
+	for (Spaceship ship : fleet) {
+		totalCost += ship.getAnnualMaintenanceCost();
+	}
+	return totalCost;
 
 	}
 
@@ -43,10 +69,16 @@ public class StarfleetManager {
 	 * Returns a set containing the names of all the fleet's weapons installed on any ship
 	 */
 	public static Set<String> getFleetWeaponNames(Collection<Spaceship> fleet) {
-		// TODO (Question 7): implement
-		return null;
-
+	Set<String> weaponNames = new HashSet<>();
+	for (Spaceship ship : fleet) {
+		if (ship instanceof myBattleShip) {
+			for (Weapon weapon : ((myBattleShip) ship).getWeapon()) {
+				weaponNames.add(weapon.getName());
+			}
+		}
 	}
+	return weaponNames;
+}
 
 	/*
 	 * Returns the total number of crew-members serving on board of the given fleet's ships.
@@ -76,7 +108,7 @@ public class StarfleetManager {
 				}
 			}
 		}
-		return sumOfAges / numberOfOfficers;
+		return (float) sumOfAges / numberOfOfficers;
 	}
 
 	/*
@@ -84,9 +116,14 @@ public class StarfleetManager {
 	 * Ships that have no officers are ignored.
 	 */
 	public static Map<Officer, Spaceship> getHighestRankingOfficerPerShip(Collection<Spaceship> fleet) {
-		// TODO (Question 8): implement
-		return null;
-
+		Map<Officer, Spaceship> highestOfficers = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			Officer highestOfficer = getHighestRankingOfficer(ship);
+			if (highestOfficer != null) {
+				highestOfficers.put(highestOfficer, ship);
+			}
+		}
+		return highestOfficers;
 	}
 
 	/*
@@ -96,8 +133,15 @@ public class StarfleetManager {
 	 * number of occurrences are sorted ascendingly by rank. Ranks that no officer has are not included.
 	 */
 	public static List<Map.Entry<OfficerRank, Integer>> getOfficerRanksSortedByPopularity(Collection<Spaceship> fleet) {
-		// TODO (Question 9): implement
-		return null;
+		Officer highestOfficer = null;
+		for (CrewMember crewMember : ship.getCrewMembers()) {
+			if (crewMember instanceof Officer) {
+				Officer officer = (Officer) crewMember;
+				if (highestOfficer == null || officer.getRank().compareTo(highestOfficer.getRank()) > 0) {
+					highestOfficer = officer;
+				}
+			}
+		}
+		return highestOfficer;
 	}
-
 }
